@@ -70,6 +70,8 @@ flowchart LR
 
 Errors are `application/problem+json` with a `code` extension: 400 for validation (`invalid_flight_number`, `invalid_gate`, `invalid_aircraft_size`, `empty_time_window`), 404 (`gate_not_found`, `allocation_not_found`), 409 for rules (`gate_conflict`, `aircraft_too_large`, `gate_closed`, `gate_has_allocations`, `already_allocated`, `no_gate_available`, ...). Reference docs: `/scalar` and `/openapi/v1.json` when `ApiDocs:Enabled` is true (Development).
 
+A copy of the generated OpenAPI document is checked in at `openapi/svc-gate-allocation.json` (catalogued by Backstage, ADR-0024). `OpenApiExportTests` fails when it drifts from the code; regenerate with `UPDATE_OPENAPI=1 dotnet test --filter OpenApiExportTests`.
+
 ### Events consumed
 
 | Topic | Subscription | Event types handled | Effect | Ignored |

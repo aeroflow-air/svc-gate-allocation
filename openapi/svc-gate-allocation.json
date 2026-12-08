@@ -1,0 +1,1082 @@
+{
+  "openapi": "3.0.4",
+  "info": {
+    "title": "AeroFlow Gate Allocation API",
+    "description": "Gate planning for AeroFlow: list gates, allocate flights to gates (or let the planner pick), reassign, retime, release, and close or reopen gates.",
+    "version": "v1"
+  },
+  "paths": {
+    "/api/allocations/{flightNumber}": {
+      "get": {
+        "tags": [
+          "Allocations"
+        ],
+        "summary": "Gets the current gate allocation for a flight.",
+        "parameters": [
+          {
+            "name": "flightNumber",
+            "in": "path",
+            "description": "Flight number, for example \u0060AF204\u0060.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The allocation.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/AllocationResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AllocationResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AllocationResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The flight number or body is invalid.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The flight has no allocation, or the gate does not exist.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Allocations"
+        ],
+        "summary": "Releases a flight\u0027s gate.",
+        "parameters": [
+          {
+            "name": "flightNumber",
+            "in": "path",
+            "description": "Flight number, for example \u0060AF204\u0060.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The gate was released."
+          },
+          "400": {
+            "description": "The flight number or body is invalid.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The flight has no allocation.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/allocations": {
+      "post": {
+        "tags": [
+          "Allocations"
+        ],
+        "summary": "Allocates a gate to a flight. With no \u0060gate\u0060 in the body the planner picks the best free one.",
+        "requestBody": {
+          "description": "Flight, aircraft size, on/off-block window and optional gate.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AllocationRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AllocationRequest"
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/AllocationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The new allocation.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/AllocationResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AllocationResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AllocationResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The flight number or body is invalid.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The flight has no allocation, or the gate does not exist.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The change breaks a planning rule (gate busy, too small or closed).",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/allocations/{flightNumber}/gate": {
+      "put": {
+        "tags": [
+          "Allocations"
+        ],
+        "summary": "Moves a flight to a different gate.",
+        "parameters": [
+          {
+            "name": "flightNumber",
+            "in": "path",
+            "description": "Flight number, for example \u0060AF204\u0060.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "The new gate.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReassignRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReassignRequest"
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/ReassignRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The updated allocation.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/AllocationResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AllocationResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AllocationResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The flight number or body is invalid.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The flight has no allocation, or the gate does not exist.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The change breaks a planning rule (gate busy, too small or closed).",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/allocations/{flightNumber}/window": {
+      "put": {
+        "tags": [
+          "Allocations"
+        ],
+        "summary": "Moves the on-block window (e.g. after a delay). The flight keeps its gate or the change is rejected.",
+        "parameters": [
+          {
+            "name": "flightNumber",
+            "in": "path",
+            "description": "Flight number, for example \u0060AF204\u0060.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "The new on-block and off-block times.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RetimeRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RetimeRequest"
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/RetimeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The updated allocation.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/AllocationResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AllocationResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AllocationResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The flight number or body is invalid.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The flight has no allocation, or the gate does not exist.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The change breaks a planning rule (gate busy, too small or closed).",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/gates/ping": {
+      "get": {
+        "tags": [
+          "Gates"
+        ],
+        "summary": "Lightweight hello for the gate-allocation domain \u2014 proves the API is up.",
+        "responses": {
+          "200": {
+            "description": "Service name, message and the server\u0027s current UTC time.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatePingResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatePingResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatePingResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/gates": {
+      "get": {
+        "tags": [
+          "Gates"
+        ],
+        "summary": "All gates, ordered by id, each with its allocations.",
+        "responses": {
+          "200": {
+            "description": "Every gate with its allocations.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/GateResponse"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/GateResponse"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/GateResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/gates/{gate}": {
+      "get": {
+        "tags": [
+          "Gates"
+        ],
+        "summary": "Gets one gate and its allocations.",
+        "parameters": [
+          {
+            "name": "gate",
+            "in": "path",
+            "description": "Gate id, for example \u0060A1\u0060.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The gate.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/GateResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GateResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GateResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The gate id is invalid.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No gate with that id.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/gates/{gate}/close": {
+      "post": {
+        "tags": [
+          "Gates"
+        ],
+        "summary": "Takes a gate out of service. Rejected while it still has allocations.",
+        "parameters": [
+          {
+            "name": "gate",
+            "in": "path",
+            "description": "Gate id, for example \u0060A1\u0060.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "Why the gate is closing.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CloseGateRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CloseGateRequest"
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/CloseGateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The closed gate.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/GateResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GateResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GateResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The gate id or reason is missing or invalid.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No gate with that id.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The gate still has allocations or is already closed.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/gates/{gate}/reopen": {
+      "post": {
+        "tags": [
+          "Gates"
+        ],
+        "summary": "Puts a closed gate back into service.",
+        "parameters": [
+          {
+            "name": "gate",
+            "in": "path",
+            "description": "Gate id, for example \u0060A1\u0060.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The reopened gate.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/GateResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GateResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GateResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The gate id is invalid.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No gate with that id.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The gate is already open.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AllocationRequest": {
+        "type": "object",
+        "properties": {
+          "flightNumber": {
+            "type": "string",
+            "description": "Flight number, for example \u0060AF204\u0060.",
+            "nullable": true
+          },
+          "aircraftSize": {
+            "type": "string",
+            "description": "Aircraft size category; must fit the gate.",
+            "nullable": true
+          },
+          "onBlock": {
+            "type": "string",
+            "description": "When the aircraft arrives at the gate.",
+            "format": "date-time",
+            "nullable": true
+          },
+          "offBlock": {
+            "type": "string",
+            "description": "When the aircraft leaves the gate; must be after onBlock.",
+            "format": "date-time",
+            "nullable": true
+          },
+          "gate": {
+            "type": "string",
+            "description": "Gate id. Omit to let the planner pick the best free gate.",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "Body for \u0060POST api/allocations\u0060. Omit AeroFlow.GateAllocation.Models.AllocationRequest.Gate to let the planner pick one; the nullable\nfield becomes an AeroFlow.GateAllocation.Domain.Option\u00601 here and never reaches the domain as \u0060null\u0060."
+      },
+      "AllocationResponse": {
+        "type": "object",
+        "properties": {
+          "flightNumber": {
+            "type": "string",
+            "description": "Flight number.",
+            "nullable": true
+          },
+          "gate": {
+            "type": "string",
+            "description": "Allocated gate id.",
+            "nullable": true
+          },
+          "aircraftSize": {
+            "type": "string",
+            "description": "Aircraft size category, for example \u0060Narrowbody\u0060.",
+            "nullable": true
+          },
+          "onBlock": {
+            "type": "string",
+            "description": "When the aircraft arrives at the gate.",
+            "format": "date-time"
+          },
+          "offBlock": {
+            "type": "string",
+            "description": "When the aircraft leaves the gate.",
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": false,
+        "description": "API shape for an allocation. Kept separate from the domain AeroFlow.GateAllocation.Domain.Allocation so either can evolve."
+      },
+      "CloseGateRequest": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "description": "Why the gate is being closed.",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "Body for \u0060POST api/gates/{gate}/close\u0060."
+      },
+      "GatePingResponse": {
+        "type": "object",
+        "properties": {
+          "service": {
+            "type": "string",
+            "description": "Name of the service that answered.",
+            "nullable": true
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable status message.",
+            "nullable": true
+          },
+          "utcNow": {
+            "type": "string",
+            "description": "The server\u0027s current time in UTC.",
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Response from the ping endpoint."
+      },
+      "GateResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Gate id.",
+            "nullable": true
+          },
+          "maxAircraftSize": {
+            "type": "string",
+            "description": "Largest aircraft size the gate can take.",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "description": "\u0060Open\u0060 or \u0060Closed\u0060.",
+            "nullable": true
+          },
+          "closedReason": {
+            "type": "string",
+            "description": "Why the gate is closed; null when open.",
+            "nullable": true
+          },
+          "allocations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AllocationResponse"
+            },
+            "description": "Allocations at this gate, earliest first.",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "API shape for a gate and its allocations, earliest first. The AeroFlow.GateAllocation.Domain.GateStatus union is flattened\nto a \u0060status\u0060 string plus a \u0060closedReason\u0060 that is only present for closed gates."
+      },
+      "ProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "nullable": true
+          },
+          "title": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "detail": {
+            "type": "string",
+            "nullable": true
+          },
+          "instance": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": {}
+      },
+      "ReassignRequest": {
+        "type": "object",
+        "properties": {
+          "gate": {
+            "type": "string",
+            "description": "The new gate id.",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "Body for \u0060PUT api/allocations/{flightNumber}/gate\u0060."
+      },
+      "RetimeRequest": {
+        "type": "object",
+        "properties": {
+          "onBlock": {
+            "type": "string",
+            "description": "When the aircraft arrives at the gate.",
+            "format": "date-time",
+            "nullable": true
+          },
+          "offBlock": {
+            "type": "string",
+            "description": "When the aircraft leaves the gate; must be after onBlock.",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "Body for \u0060PUT api/allocations/{flightNumber}/window\u0060."
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Allocations"
+    },
+    {
+      "name": "Gates"
+    }
+  ]
+}
